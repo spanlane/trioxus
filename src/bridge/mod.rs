@@ -46,6 +46,19 @@ pub enum CanvasPointerButton {
     Auxiliary,
 }
 
+impl CanvasPointerButton {
+    /// Returns the W3C `MouseEvent.buttons` bitmask corresponding to this button.
+    #[inline]
+    pub const fn to_buttons_mask(self) -> u16 {
+        match self {
+            Self::None => 0,
+            Self::Primary => 1,
+            Self::Secondary => 2,
+            Self::Auxiliary => 4,
+        }
+    }
+}
+
 /// Normalized canvas pointer event dispatched into canvas layout or TaffyDriver.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CanvasPointerEvent {
@@ -55,10 +68,13 @@ pub struct CanvasPointerEvent {
     pub button: CanvasPointerButton,
     pub pointer_type: CanvasPointerType,
     pub pointer_id: i32,
+    pub modifiers: CanvasModifiers,
+    pub buttons: u16,
 }
 
 impl CanvasPointerEvent {
-    /// Creates a new canvas pointer event defaulting to [`CanvasPointerType::Mouse`] and `pointer_id = 1`.
+    /// Creates a new canvas pointer event defaulting to [`CanvasPointerType::Mouse`], `pointer_id = 1`,
+    /// [`CanvasModifiers::NONE`], and `buttons = 0`.
     pub const fn new(
         kind: CanvasPointerKind,
         local_x: f64,
@@ -72,6 +88,8 @@ impl CanvasPointerEvent {
             button,
             pointer_type: CanvasPointerType::Mouse,
             pointer_id: 1,
+            modifiers: CanvasModifiers::NONE,
+            buttons: 0,
         }
     }
 
@@ -86,6 +104,20 @@ impl CanvasPointerEvent {
     #[inline]
     pub const fn with_pointer_id(mut self, pointer_id: i32) -> Self {
         self.pointer_id = pointer_id;
+        self
+    }
+
+    /// Returns this event with the given active keyboard modifiers.
+    #[inline]
+    pub const fn with_modifiers(mut self, modifiers: CanvasModifiers) -> Self {
+        self.modifiers = modifiers;
+        self
+    }
+
+    /// Returns this event with the given W3C `MouseEvent.buttons` bitmask.
+    #[inline]
+    pub const fn with_buttons(mut self, buttons: u16) -> Self {
+        self.buttons = buttons;
         self
     }
 
@@ -422,6 +454,21 @@ mod tests {
         assert_eq!(default_down.button, CanvasPointerButton::Primary);
         assert_eq!(default_down.pointer_type, CanvasPointerType::Mouse);
         assert_eq!(default_down.pointer_id, 1);
+        assert_eq!(default_down.modifiers, CanvasModifiers::NONE);
+        assert_eq!(default_down.buttons, 0);
+
+        let modified_down = default_down
+            .with_modifiers(CanvasModifiers::SHIFT | CanvasModifiers::CONTROL)
+            .with_buttons(CanvasPointerButton::Primary.to_buttons_mask());
+        assert_eq!(
+            modified_down.modifiers,
+            CanvasModifiers::SHIFT | CanvasModifiers::CONTROL
+        );
+        assert_eq!(modified_down.buttons, 1);
+        assert_eq!(CanvasPointerButton::None.to_buttons_mask(), 0);
+        assert_eq!(CanvasPointerButton::Primary.to_buttons_mask(), 1);
+        assert_eq!(CanvasPointerButton::Secondary.to_buttons_mask(), 2);
+        assert_eq!(CanvasPointerButton::Auxiliary.to_buttons_mask(), 4);
 
         let touch_move = CanvasPointerEvent::new(
             CanvasPointerKind::Move,
