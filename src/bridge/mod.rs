@@ -59,6 +59,27 @@ impl CanvasPointerButton {
     }
 }
 
+/// Scroll gesture lifecycle phase for a wheel/trackpad [`CanvasPointerEvent`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CanvasWheelPhase {
+    #[default]
+    Ungestured,
+    Started,
+    Moved,
+    Ended,
+    Cancelled,
+}
+
+/// Input device source for a wheel/trackpad [`CanvasPointerEvent`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CanvasWheelSource {
+    #[default]
+    Unknown,
+    Wheel,
+    Finger,
+    Momentum,
+}
+
 /// Normalized canvas pointer event dispatched into canvas layout or TaffyDriver.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CanvasPointerEvent {
@@ -70,11 +91,14 @@ pub struct CanvasPointerEvent {
     pub pointer_id: i32,
     pub modifiers: CanvasModifiers,
     pub buttons: u16,
+    pub wheel_phase: CanvasWheelPhase,
+    pub wheel_source: CanvasWheelSource,
 }
 
 impl CanvasPointerEvent {
     /// Creates a new canvas pointer event defaulting to [`CanvasPointerType::Mouse`], `pointer_id = 1`,
-    /// [`CanvasModifiers::NONE`], and `buttons = 0`.
+    /// [`CanvasModifiers::NONE`], `buttons = 0`, [`CanvasWheelPhase::Ungestured`], and
+    /// [`CanvasWheelSource::Unknown`].
     pub const fn new(
         kind: CanvasPointerKind,
         local_x: f64,
@@ -90,6 +114,8 @@ impl CanvasPointerEvent {
             pointer_id: 1,
             modifiers: CanvasModifiers::NONE,
             buttons: 0,
+            wheel_phase: CanvasWheelPhase::Ungestured,
+            wheel_source: CanvasWheelSource::Unknown,
         }
     }
 
@@ -118,6 +144,32 @@ impl CanvasPointerEvent {
     #[inline]
     pub const fn with_buttons(mut self, buttons: u16) -> Self {
         self.buttons = buttons;
+        self
+    }
+
+    /// Returns this event with the given wheel gesture phase and input source.
+    #[inline]
+    pub const fn with_wheel_gesture(
+        mut self,
+        phase: CanvasWheelPhase,
+        source: CanvasWheelSource,
+    ) -> Self {
+        self.wheel_phase = phase;
+        self.wheel_source = source;
+        self
+    }
+
+    /// Returns this event with the given wheel gesture phase.
+    #[inline]
+    pub const fn with_wheel_phase(mut self, phase: CanvasWheelPhase) -> Self {
+        self.wheel_phase = phase;
+        self
+    }
+
+    /// Returns this event with the given wheel input source.
+    #[inline]
+    pub const fn with_wheel_source(mut self, source: CanvasWheelSource) -> Self {
+        self.wheel_source = source;
         self
     }
 
@@ -502,5 +554,20 @@ mod tests {
         assert_eq!(mapped_cancel.local_y, 30.0);
         assert_eq!(mapped_cancel.pointer_type, CanvasPointerType::Mouse);
         assert_eq!(mapped_cancel.pointer_id, 1);
+
+        let wheel_ev = CanvasPointerEvent::new(
+            CanvasPointerKind::Wheel {
+                delta_x: 0.0,
+                delta_y: -120.0,
+            },
+            10.0,
+            20.0,
+            CanvasPointerButton::None,
+        );
+        assert_eq!(wheel_ev.wheel_phase, CanvasWheelPhase::Ungestured);
+        assert_eq!(wheel_ev.wheel_source, CanvasWheelSource::Unknown);
+        let gestured = wheel_ev.with_wheel_gesture(CanvasWheelPhase::Started, CanvasWheelSource::Finger);
+        assert_eq!(gestured.wheel_phase, CanvasWheelPhase::Started);
+        assert_eq!(gestured.wheel_source, CanvasWheelSource::Finger);
     }
 }

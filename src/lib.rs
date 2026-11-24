@@ -33,6 +33,8 @@ pub use tricore;
 // High-frequency re-exports
 pub use bridge::*;
 pub use components::*;
+#[cfg(all(not(target_arch = "wasm32"), feature = "dioxus-native"))]
+pub use dioxus_native_dom::CustomWidgetAttr;
 pub use platform::*;
 pub use runtime::*;
 
@@ -72,5 +74,8 @@ mod tests {
                 .with_modifiers(crate::CanvasModifiers::SHIFT);
         assert_eq!(ev.state, crate::CanvasKeyState::Down);
         assert!(ev.modifiers.contains(crate::bridge::CanvasModifiers::SHIFT));
+
+        assert_eq!(crate::CanvasWheelPhase::default(), crate::CanvasWheelPhase::Ungestured);
+        assert_eq!(crate::CanvasWheelSource::default(), crate::CanvasWheelSource::Unknown);
     }
 }

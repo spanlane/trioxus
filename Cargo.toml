@@ -16,9 +16,18 @@ dioxus = { version = "0.8.0-alpha.3", default-features = false, features = ["hoo
 glam = "0.29"
 tricore = { path = "../tricore", version = "0.1.0", optional = true }
 
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+dioxus-native-dom = { git = "https://github.com/techton7/blitz.git", tag = "techton-main-v0.3.7", default-features = false, optional = true }
+
 [features]
 default = ["tricore"]
 tricore = ["dep:tricore"]
+dioxus-native = ["dep:dioxus-native-dom"]
+
+[patch."https://github.com/techton7/blitz.git"]
+dioxus-native-dom = { path = "../../blitz/packages/dioxus-native-dom" }
+blitz-dom = { path = "../../blitz/packages/blitz-dom" }
+blitz-traits = { path = "../../blitz/packages/blitz-traits" }
 
 [dev-dependencies]
 dioxus = { version = "0.8.0-alpha.3", default-features = false, features = ["minimal"] }
