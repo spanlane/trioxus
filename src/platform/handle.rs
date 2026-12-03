@@ -8,7 +8,7 @@ use crate::tricore::math::ViewportRect;
 /// Decoupled platform handle abstracting the underlying window, canvas, or custom widget.
 ///
 /// This trait exposes size, DPR, and redraw request capabilities to the canvas runtime
-/// without leaking `web-sys`, `winit`, `triui`, or Blitz-specific dependencies.
+/// without leaking `web-sys`, `winit`, or Blitz-specific dependencies.
 pub trait CanvasHostHandle: 'static {
     /// Canvas framebuffer physical dimensions in device pixels `(width, height)`.
     fn physical_size(&self) -> (u32, u32);

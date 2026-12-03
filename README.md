@@ -1,62 +1,40 @@
 <p align="center">
-  <img src="assets/icon.svg" alt="trioxus logo" width="160" height="160" />
+  <img src="https://raw.githubusercontent.com/techton7/trioxus/main/assets/icon.svg" alt="trioxus logo" width="160" height="160" />
 </p>
 
 <h1 align="center">trioxus</h1>
 
 <p align="center">
-  <strong>Dioxus-facing declarative graphics facade over tricore across Web and Desktop.</strong>
+  <strong>Dioxus-facing declarative graphics facade over <code>tricore</code> across Web and Desktop.</strong>
 </p>
 
 <p align="center">
   <a href="https://crates.io/crates/trioxus"><img src="https://img.shields.io/crates/v/trioxus.svg" alt="Crates.io" /></a>
   <a href="https://docs.rs/trioxus"><img src="https://docs.rs/trioxus/badge.svg" alt="docs.rs" /></a>
-  <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg" alt="License" /></a>
+  <a href="https://github.com/techton7/trioxus/blob/main/LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg" alt="License" /></a>
 </p>
 
 ---
 
+> **Status:** Early foundation crate. `trioxus` currently provides the generic `<TrioxusCanvas>` component, `CanvasHostHandle` / `CanvasHostContext`, reactive `TrioxusRuntime` invalidation hooks, and the DPR-aware coordinate/input bridge. Platform-specific Web and Native render adapters (`platform::web`, `platform::native`) are still evolving.
+
 ## Overview
 
-**Trioxus** is the declarative graphics component facade for the [Dioxus](https://dioxuslabs.com/) ecosystem. It provides the single `<TrioxusCanvas>` component, reactive lifecycle orchestration, and host embedding adapters over [`tricore`](https://github.com/techton7/tricore) — the pure Rust, host-agnostic WGPU graphics engine.
+**Trioxus** is the declarative graphics component facade for the [Dioxus](https://dioxuslabs.com/) ecosystem. It connects Dioxus RSX components and reactive invalidation with [`tricore`](https://github.com/techton7/tricore) — the pure Rust, host-agnostic WGPU graphics runtime.
 
----
+## What Is Available Today
 
-## Architecture: Core & Facade Division
+- **Declarative `<TrioxusCanvas>` Component (`components`)**: Renders a `<canvas>` on `wasm32` targets and supports optional Blitz custom widget `<object>` embedding on desktop when the `dioxus-native` feature is enabled.
+- **Reactive Runtime & Host Handles (`runtime`, `platform`)**: `use_trioxus_runtime()`, `use_trioxus_runtime_with_host()`, `TrioxusRuntime`, `CanvasHostHandle`, and `CanvasHostContext` for coordinating redraw requests without dirtying the host document tree.
+- **DPR-Aware Coordinate & Input Bridge (`bridge`)**: Normalizes host pointer, wheel, and keyboard events into host-neutral `tricore` viewport coordinates.
+- **`tricore` Re-Export**: Re-exports `tricore` when the default `tricore` feature is enabled, or provides lightweight viewport/math compatibility types when built with `--no-default-features`.
 
-`trioxus` deliberately leaves raw GPU pipelines, camera math, and offscreen render targets to `tricore`, focusing entirely on idiomatic Dioxus ergonomics:
+## Cargo Features
 
-```text
-[ Dioxus Component Tree (RSX) ]
-              │
-              ▼
-    [ <TrioxusCanvas> ] (trioxus facade)
-              │
-    ┌─────────┴────────────────────────┐
-    ▼                                  ▼
-[ Web: <canvas> ]            [ Native: Blitz <object> ]
-(WASM WebGPU/WebGL2)         (Vello / CustomWidgetAttr)
-    │                                  │
-    └──────────────────┬───────────────┘
-                       ▼
-            [ tricore Engine Core ]
-            - WGPU Device & Queue Lifecycle
-            - Host-Neutral Viewport & Camera Math
-            - GPU Instanced 2D Batching (Lines, Béziers, Quads)
-            - 3D Scene Primitives & PBR Shaders
-            - Offscreen Targets & Readback Staging
-```
-
----
-
-## Features
-
-- **Single `<TrioxusCanvas>` API:** Write your 2D/3D graphics once in Dioxus RSX; runs identically in browser Web and Blitz Native Desktop.
-- **Zero-Friction Engine Re-export:** `trioxus` transparently re-exports `tricore`, giving full access to camera math, 2D batching structs, and scene types without redundant imports.
-- **DPR-Aware Host Coordinate Bridge:** Automatically maps browser/desktop pointer events into host-neutral `tricore` viewport spaces (`screen_to_world`, `world_to_screen`).
-- **Reactive Invalidation:** Integrate smoothly with Dioxus Signals without locking up the high-frequency GPU rendering loop.
-
----
+| Feature | Default | Description |
+|---|---|---|
+| `tricore` | Yes | Re-exports [`tricore`](https://github.com/techton7/tricore) as the underlying graphics core (`default = ["tricore"]`). |
+| `dioxus-native` | No | Enables `CustomWidgetAttr` and Blitz `<object>` custom widget binding on non-WASM targets via `dioxus-native-dom`. *(Note: `dioxus-native-dom` currently references an upstream git tag while awaiting a crates.io release.)* |
 
 ## Quick Start
 
@@ -64,7 +42,7 @@ Add `trioxus` to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-dioxus = { version = "0.7", features = ["web"] }
+dioxus = { version = "0.8.0-alpha.4", features = ["web"] }
 trioxus = "0.1"
 ```
 
@@ -76,7 +54,7 @@ use trioxus::{TrioxusCanvas, use_trioxus_runtime};
 
 #[component]
 pub fn App() -> Element {
-    let mut runtime = use_trioxus_runtime();
+    let runtime = use_trioxus_runtime();
 
     rsx! {
         div { class: "w-screen h-screen relative",
@@ -94,13 +72,16 @@ pub fn App() -> Element {
 }
 ```
 
----
+## Ecosystem
+
+- [`graphics-core`](https://github.com/techton7/graphics-core): Low-level WGPU offscreen/readback/pipeline substrate.
+- [`tricore`](https://github.com/techton7/tricore): Host-agnostic WGPU graphics runtime and 3D scene core.
 
 ## License
 
-Licensed under either of:
+Dual-licensed under either of:
 
-- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
-- MIT License ([LICENSE-MIT](LICENSE-MIT))
+- Apache License, Version 2.0 ([LICENSE-APACHE](https://github.com/techton7/trioxus/blob/main/LICENSE-APACHE) or <http://www.apache.org/licenses/LICENSE-2.0>)
+- MIT License ([LICENSE-MIT](https://github.com/techton7/trioxus/blob/main/LICENSE-MIT) or <http://opensource.org/licenses/MIT>)
 
 at your option.

@@ -3,12 +3,15 @@ name = "trioxus"
 version = "0.1.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/GoCoder7/trioxus"
+repository = "https://github.com/techton7/trioxus"
+homepage = "https://github.com/techton7/trioxus"
+documentation = "https://docs.rs/trioxus"
 authors = ["GoCoder <gocoder7@gmail.com>"]
 description = "Dioxus-facing declarative graphics facade over tricore across Web and Desktop."
 readme = "README.md"
 keywords = ["dioxus", "graphics", "wgpu", "viewport", "canvas"]
 categories = ["gui", "rendering::graphics-api", "visualization"]
+exclude = [".github/**", "release-plz.toml", ".DS_Store"]
 autotests = false
 
 [dependencies]
@@ -23,11 +26,6 @@ dioxus-native-dom = { git = "https://github.com/techton7/blitz.git", tag = "tech
 default = ["tricore"]
 tricore = ["dep:tricore"]
 dioxus-native = ["dep:dioxus-native-dom"]
-
-[patch."https://github.com/techton7/blitz.git"]
-dioxus-native-dom = { path = "../../blitz/packages/dioxus-native-dom" }
-blitz-dom = { path = "../../blitz/packages/blitz-dom" }
-blitz-traits = { path = "../../blitz/packages/blitz-traits" }
 
 [dev-dependencies]
 dioxus = { version = "0.8.0-alpha.4", default-features = false, features = ["minimal"] }
