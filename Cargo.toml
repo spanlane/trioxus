@@ -3,8 +3,8 @@ name = "trioxus"
 version = "0.1.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/techton7/trioxus"
-homepage = "https://github.com/techton7/trioxus"
+repository = "https://github.com/spanlane/trioxus"
+homepage = "https://github.com/spanlane/trioxus"
 documentation = "https://docs.rs/trioxus"
 authors = ["GoCoder <gocoder7@gmail.com>"]
 description = "Dioxus-facing declarative graphics facade over tricore across Web and Desktop."
@@ -20,7 +20,7 @@ glam = "0.29"
 tricore = { path = "../tricore", version = "0.1.0", optional = true }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-dioxus-native-dom = { git = "https://github.com/techton7/blitz.git", tag = "techton-main-v0.3.12", default-features = false, optional = true }
+dioxus-native-dom = { git = "https://github.com/spanlane/blitz.git", tag = "spanlane-main-v0.3.13", default-features = false, optional = true }
 
 [features]
 default = ["tricore"]

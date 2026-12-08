@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/techton7/trioxus/main/assets/icon.svg" alt="trioxus logo" width="160" height="160" />
+  <img src="https://raw.githubusercontent.com/spanlane/trioxus/main/assets/icon.svg" alt="trioxus logo" width="160" height="160" />
 </p>
 
 <h1 align="center">trioxus</h1>
@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://crates.io/crates/trioxus"><img src="https://img.shields.io/crates/v/trioxus.svg" alt="Crates.io" /></a>
   <a href="https://docs.rs/trioxus"><img src="https://docs.rs/trioxus/badge.svg" alt="docs.rs" /></a>
-  <a href="https://github.com/techton7/trioxus/blob/main/LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg" alt="License" /></a>
+  <a href="https://github.com/spanlane/trioxus/blob/main/LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg" alt="License" /></a>
 </p>
 
 ---
@@ -20,7 +20,7 @@
 
 ## Overview
 
-**Trioxus** is the declarative graphics component facade for the [Dioxus](https://dioxuslabs.com/) ecosystem. It connects Dioxus RSX components and reactive invalidation with [`tricore`](https://github.com/techton7/tricore) — the pure Rust, host-agnostic WGPU graphics runtime.
+**Trioxus** is the declarative graphics component facade for the [Dioxus](https://dioxuslabs.com/) ecosystem. It connects Dioxus RSX components and reactive invalidation with [`tricore`](https://github.com/spanlane/tricore) — the pure Rust, host-agnostic WGPU graphics runtime.
 
 ## What Is Available Today
 
@@ -33,7 +33,7 @@
 
 | Feature | Default | Description |
 |---|---|---|
-| `tricore` | Yes | Re-exports [`tricore`](https://github.com/techton7/tricore) as the underlying graphics core (`default = ["tricore"]`). |
+| `tricore` | Yes | Re-exports [`tricore`](https://github.com/spanlane/tricore) as the underlying graphics core (`default = ["tricore"]`). |
 | `dioxus-native` | No | Enables `CustomWidgetAttr` and Blitz `<object>` custom widget binding on non-WASM targets via `dioxus-native-dom`. *(Note: `dioxus-native-dom` currently references an upstream git tag while awaiting a crates.io release.)* |
 
 ## Quick Start
@@ -74,14 +74,14 @@ pub fn App() -> Element {
 
 ## Ecosystem
 
-- [`graphics-core`](https://github.com/techton7/graphics-core): Low-level WGPU offscreen/readback/pipeline substrate.
-- [`tricore`](https://github.com/techton7/tricore): Host-agnostic WGPU graphics runtime and 3D scene core.
+- [`graphics-core`](https://github.com/spanlane/graphics-core): Low-level WGPU offscreen/readback/pipeline substrate.
+- [`tricore`](https://github.com/spanlane/tricore): Host-agnostic WGPU graphics runtime and 3D scene core.
 
 ## License
 
 Dual-licensed under either of:
 
-- Apache License, Version 2.0 ([LICENSE-APACHE](https://github.com/techton7/trioxus/blob/main/LICENSE-APACHE) or <http://www.apache.org/licenses/LICENSE-2.0>)
-- MIT License ([LICENSE-MIT](https://github.com/techton7/trioxus/blob/main/LICENSE-MIT) or <http://opensource.org/licenses/MIT>)
+- Apache License, Version 2.0 ([LICENSE-APACHE](https://github.com/spanlane/trioxus/blob/main/LICENSE-APACHE) or <http://www.apache.org/licenses/LICENSE-2.0>)
+- MIT License ([LICENSE-MIT](https://github.com/spanlane/trioxus/blob/main/LICENSE-MIT) or <http://opensource.org/licenses/MIT>)
 
 at your option.
